@@ -28,11 +28,11 @@ jobs:
           git apply -v ../patches/0001-pond-ctc-identity.patch
           git diff --stat
 
-      - name: Left-align LOID in auth response (variant test)
+      - name: Auth response length field little-endian (variant test)
         run: |
           cd upstream
-          sed -i 's/fixed_width_right(&config.loid, 24)/fixed_width(\&config.loid, 24)/' airoha-pon-daemons/src/src/oam/ctc.rs
-          grep -n "fixed_width(&config.loid" airoha-pon-daemons/src/src/oam/ctc.rs || true
+          sed -i 's/response.be16(0x0025);/response.bytes(\&[0x25, 0x00]);/' airoha-pon-daemons/src/src/oam/ctc.rs
+          grep -n "0x0025\|0x25, 0x00" airoha-pon-daemons/src/src/oam/ctc.rs || true
 
       - name: Rust target
         run: |
