@@ -48,6 +48,21 @@ jobs:
           PY
           grep -n "resize\|be16(0x0025)" airoha-pon-daemons/src/src/oam/ctc.rs
 
+      - name: Accept CTC SET c7/0x0013 (port attribute) with SET_OK
+        run: |
+          cd upstream
+          python3 - <<'PY'
+          p='airoha-pon-daemons/src/src/oam/ctc.rs'
+          s=open(p).read()
+          old='0x0012 | 0x0014 | 0x0017'
+          new='0x0012 | 0x0013 | 0x0014 | 0x0017'
+          assert old in s, 'set_value whitelist not found'
+          s=s.replace(old,new,1)
+          open(p,'w').write(s)
+          print('0x0013 whitelisted')
+          PY
+          grep -n "0x0013" airoha-pon-daemons/src/src/oam/ctc.rs
+
       - name: Rust target
         run: |
           rustc --version
