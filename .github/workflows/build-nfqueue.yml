@@ -14,36 +14,42 @@ jobs:
             gcc-multilib g++-multilib gettext git libncurses-dev libssl-dev \
             python3 python3-setuptools rsync unzip zlib1g-dev file wget curl
 
-      - name: Clone ImmortalWrt at exact kernel commit
+      - name: Fetch ImmortalWrt at exact kernel commit
         run: |
           curl -sL https://codeload.github.com/immortalwrt/immortalwrt/tar.gz/4eb6bce362 -o src.tar.gz
           tar xzf src.tar.gz
           mv immortalwrt-4eb6bce362* src
           cd src
           echo "source: 4eb6bce362"
+          cat include/kernel-6.18 2>/dev/null || cat target/linux/generic/kernel-6.18
 
-      - name: Configure target airoha/an7581 + NFQUEUE
+      - name: Configure target airoha/an7581 + NFQUEUE packages
         run: |
           cd src
           cat > .config << 'CFG'
           CONFIG_TARGET_airoha=y
           CONFIG_TARGET_airoha_an7581=y
-          CONFIG_NFNETLINK_QUEUE=m
-          CONFIG_NFT_QUEUE=m
+          CONFIG_PACKAGE_kmod-nfnetlink-queue=m
+          CONFIG_PACKAGE_kmod-nft-queue=m
           CFG
           make defconfig
-          grep -E "CONFIG_NFNETLINK_QUEUE|CONFIG_NFT_QUEUE|CONFIG_TARGET_airoha" .config
+          echo "--- selected kmod packages ---"
+          grep -E "CONFIG_PACKAGE_kmod-(nfnetlink-queue|nft-queue|nft-core)=" .config
 
       - name: Build toolchain
         run: |
           cd src
           make -j$(nproc) toolchain/compile
 
-      - name: Build kmod packages
+      - name: Build kernel + kmod packages
         run: |
           cd src
+          make -j$(nproc) target/linux/compile
+          echo "--- kernel config check ---"
+          grep -E "CONFIG_NFNETLINK_QUEUE|CONFIG_NFT_QUEUE" build_dir/target-*/linux-*/linux-*/.config
           make -j$(nproc) package/kernel/linux/compile
-          find bin -name "kmod-nfnetlink-queue*.apk" -o -name "kmod-nft-queue*.apk"
+          echo "--- artifacts ---"
+          find bin -name "kmod-nfnetlink-queue*" -o -name "kmod-nft-queue*"
 
       - name: Upload kmods
         uses: actions/upload-artifact@v4
