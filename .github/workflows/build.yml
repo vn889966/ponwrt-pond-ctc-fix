@@ -34,6 +34,20 @@ jobs:
           grep -n "be16(0x0025)" airoha-pon-daemons/src/src/oam/ctc.rs
           ! grep -n "0x25, 0x00" airoha-pon-daemons/src/src/oam/ctc.rs
 
+      - name: Drop 88-byte auth response padding (match original frame length)
+        run: |
+          cd upstream
+          python3 - <<'PY'
+          import re
+          p='airoha-pon-daemons/src/src/oam/ctc.rs'
+          s=open(p).read()
+          s2=re.sub(r"\n[ \t]*// The working HN8145X6 LOID response is an 88-byte OAM\n[ \t]*// frame\. The OLT accepts it and follows with Auth Success\.\n[ \t]*response\.resize\(\s*HUAWEI_AUTH_RESPONSE_FRAME_LEN\s*- OAM_FRAME_HEADER_LEN\s*- ORGANIZATION_HEADER_LEN,\s*0,\s*\);", "", s)
+          assert s2!=s, 'resize block not found'
+          open(p,'w').write(s2)
+          print('resize removed; remaining matches:', s2.count('response.resize('))
+          PY
+          grep -n "resize\|be16(0x0025)" airoha-pon-daemons/src/src/oam/ctc.rs
+
       - name: Rust target
         run: |
           rustc --version
