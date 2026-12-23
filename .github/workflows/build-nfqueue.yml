@@ -16,8 +16,9 @@ jobs:
 
       - name: Clone ImmortalWrt at exact kernel commit
         run: |
-          git clone --filter=blob:none https://github.com/immortalwrt/immortalwrt.git src
+          git clone https://github.com/immortalwrt/immortalwrt.git src
           cd src
+          git fetch origin 4eb6bce362 || true
           git checkout 4eb6bce362
           git log --oneline -1
 
