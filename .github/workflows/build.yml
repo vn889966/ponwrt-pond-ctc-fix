@@ -28,11 +28,11 @@ jobs:
           git apply -v ../patches/0001-pond-ctc-identity.patch
           git diff --stat
 
-      - name: Auth response length field little-endian (variant test)
+      - name: Verify auth response length is big-endian (0x0025 -> wire 00 25)
         run: |
           cd upstream
-          sed -i 's/response.be16(0x0025);/response.bytes(\&[0x25, 0x00]);/' airoha-pon-daemons/src/src/oam/ctc.rs
-          grep -n "0x0025\|0x25, 0x00" airoha-pon-daemons/src/src/oam/ctc.rs || true
+          grep -n "be16(0x0025)" airoha-pon-daemons/src/src/oam/ctc.rs
+          ! grep -n "0x25, 0x00" airoha-pon-daemons/src/src/oam/ctc.rs
 
       - name: Rust target
         run: |
