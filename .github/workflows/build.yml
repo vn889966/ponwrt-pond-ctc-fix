@@ -28,6 +28,12 @@ jobs:
           git apply -v ../patches/0001-pond-ctc-identity.patch
           git diff --stat
 
+      - name: Left-align LOID in auth response (variant test)
+        run: |
+          cd upstream
+          sed -i 's/fixed_width_right(&config.loid, 24)/fixed_width(\&config.loid, 24)/' airoha-pon-daemons/src/src/oam/ctc.rs
+          grep -n "fixed_width(&config.loid" airoha-pon-daemons/src/src/oam/ctc.rs || true
+
       - name: Rust target
         run: |
           rustc --version
