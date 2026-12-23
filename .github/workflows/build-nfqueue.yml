@@ -16,11 +16,11 @@ jobs:
 
       - name: Clone ImmortalWrt at exact kernel commit
         run: |
-          git clone https://github.com/immortalwrt/immortalwrt.git src
+          curl -sL https://codeload.github.com/immortalwrt/immortalwrt/tar.gz/4eb6bce362 -o src.tar.gz
+          tar xzf src.tar.gz
+          mv immortalwrt-4eb6bce362* src
           cd src
-          git fetch origin 4eb6bce362 || true
-          git checkout 4eb6bce362
-          git log --oneline -1
+          echo "source: 4eb6bce362"
 
       - name: Configure target airoha/an7581 + NFQUEUE
         run: |
